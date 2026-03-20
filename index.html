@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>Brawl Stars API Test</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; }
+        pre { background: #222; color: #0f0; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        button { padding: 10px 20px; cursor: pointer; border-radius: 5px; border: none; background: #007bff; color: white; }
+    </style>
+</head>
+<body>
+
+    <h1>ブロスタ API 接続テスト</h1>
+    
+    <button onclick="getEvents()">イベント回転を取得</button>
+    <button onclick="getPlayer('#P8V229')">プレイヤー情報を取得</button>
+
+    <h3>結果:</h3>
+    <pre id="result">ここにデータが表示されます...</pre>
+
+    <script>
+        const WORKER_URL = "https://brawl-api-bypass.shati111215-jp.workers.dev";
+
+        async function callApi(path) {
+            const resultElement = document.getElementById('result');
+            resultElement.innerText = "読み込み中...";
+
+            try {
+                // パスをWorkersに送る（#などは自動でエンコードされる）
+                const response = await fetch(`${WORKER_URL}${path}`);
+                
+                if (!response.ok) throw new Error(`HTTPエラー: ${response.status}`);
+                
+                const data = await response.json();
+                resultElement.innerText = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultElement.innerText = "エラー発生: " + error.message;
+                console.error(error);
+            }
+        }
+
+        // イベント回転を取得する関数
+        function getEvents() {
+            callApi("/events/rotation");
+        }
+
+        // プレイヤー情報を取得する関数
+        function getPlayer(tag) {
+            // タグの '#' を '%23' に変換して送るのがコツ！
+            const safeTag = encodeURIComponent(tag);
+            callApi(`/players/${safeTag}`);
+        }
+    </script>
+</body>
+</html>
